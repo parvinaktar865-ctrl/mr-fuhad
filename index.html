@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>হিমুর ফানি রান 🏃‍♀️🧁</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #bbf2f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 400px;
+            height: 600px;
+            /* ক্যান্ডি থিমের ফানি ব্যাকগ্রাউন্ড ডিজাইন */
+            background: linear-gradient(to bottom, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            border: 5px solid #ffb74d;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        /* ব্যাকগ্রাউন্ডের ফানি ক্যান্ডি ক্যাসেল এলিমেন্ট */
+        .bg-castle {
+            position: absolute;
+            font-size: 120px;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        .bg-sun {
+            position: absolute;
+            font-size: 60px;
+            top: 20px;
+            right: 20px;
+            animation: rotateSun 20s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes rotateSun {
+            100% { transform: rotate(360deg); }
+        }
+
+        h1, p, #score {
+            position: relative;
+            z-index: 3;
+            text-shadow: 2px 2px #fff;
+            margin: 5px 0;
+        }
+        h1 { color: #d81b60; font-size: 26px; margin-top: 15px; }
+        p { font-weight: bold; color: #4e342e; }
+        #score { font-size: 26px; color: #ff477e; font-weight: bold; }
+        
+        #popup-text {
+            font-size: 22px;
+            color: #2ec4b6;
+            font-weight: bold;
+            position: absolute;
+            top: 130px;
+            width: 100%;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 4;
+            text-shadow: 2px 2px #fff;
+        }
+        
+        /* ক্যারেক্টার কার্টুন ফেস */
+        #himu {
+            width: 75px;
+            height: 75px;
+            position: absolute;
+            bottom: 20px;
+            left: 165px;
+            font-size: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: left 0.05s ease;
+            z-index: 5;
+            cursor: none;
+        }
+
+        .item {
+            font-size: 40px;
+            position: absolute;
+            top: -60px;
+            animation: fall 2.2s linear;
+            z-index: 4;
+        }
+        @keyframes fall {
+            0% { top: -60px; transform: rotate(0deg); }
+            100% { top: 650px; transform: rotate(360deg); }
+        }
+
+        #game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 235, 235, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 10;
+        }
+        .funny-cry {
+            color: #d32f2f;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 15px 0;
+            animation: shake 0.3s infinite;
+            text-shadow: 1px 1px #fff;
+        }
+        .restart-btn {
+            background: #ff477e;
+            color: white;
+            border: 4px solid #fff;
+            padding: 12px 30px;
+            font-size: 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- ফানি ব্যাকগ্রাউন্ড এলিমেন্টস -->
+        <div class="bg-sun">🌞</div>
+        <div class="bg-castle">🏰</div>
+
+        <h1>হিমুর ফানি রান 🏃‍♀️🧁</h1>
+        <p>কেক-মিষ্টি খাও, মরিচ বাঁচাও!</p>
+        <div id="score">পয়েন্ট: 0</div>
+        
+        <div id="popup-text">ইয়াম্মী! অনেক টেস্ট! 😋</div>
+        
+        <!-- আপনার দেওয়া সেই ফানি ক্রোস-আইড ফেস ইমোজি ক্যারেক্টার -->
+        <div id="himu">🤪</div>
+
+        <div id="game-over-screen">
+            <h2>গেম ওভার! 🌶️😭</h2>
+            <div class="funny-cry">"ঝালে মরে গেলাম, পানি দাও!"</div>
+            <div id="final-score" style="font-size: 22px; color: #555; font-weight: bold;">ফাইনাল পয়েন্ট: 0</div>
+            <button class="restart-btn" onclick="startGame()">আবার খেলো 🎮</button>
+        </div>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById('game-container');
+        const himu = document.getElementById('himu');
+        const scoreDisplay = document.getElementById('score');
+        const popupText = document.getElementById('popup-text');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const finalScoreDisplay = document.getElementById('final-score');
+
+        // ১০০% ওয়ার্কিং ওপেন সোর্স সাউন্ড লিংক
+        const eatSound = new Audio('https://www.soundjay.com/buttons/sounds/button-10.mp3'); 
+        const crySound = new Audio('https://www.soundjay.com/human/sounds/man-cry-01.mp3'); 
+        const bgMusic = new Audio('https://www.soundjay.com/free-music/sounds/barn-yard-bop-01.mp3'); 
+        bgMusic.loop = true; 
+        bgMusic.volume = 0.2;
+
+        let score = 0;
+        let gameActive = false;
+        let itemsInterval;
+
+        function moveHimu(clientX) {
+            if (!gameActive) return;
+            const containerRect = gameContainer.getBoundingClientRect();
+            let mouseX = clientX - containerRect.left;
+            
+            if (mouseX < 35) mouseX = 35;
+            if (mouseX > 365) mouseX = 365;
+            
+            himu.style.left = (mouseX - 35) + 'px';
+            
+            // ব্রাউজার পলিসির কারণে প্রথমবার স্ক্রিনে মাউস বা টাচ লাগলেই সাউন্ড স্টার্ট হবে
+            if(bgMusic.paused) {
+                bgMusic.play().catch(e => console.log("সাউন্ড লোড হচ্ছে..."));
+            }
+        }
+
+        gameContainer.addEventListener('mousemove', (e) => moveHimu(e.clientX));
+        gameContainer.addEventListener('touchmove', (e) => {
+            moveHimu(e.touches[0].clientX);
+        });
+
+        function showPopup() {
+            popupText.style.opacity = '1';
+            setTimeout(() => {
+                popupText.style.opacity = '0';
+            }, 800);
+        }
+
+        function createItem() {
+            if (!gameActive) return;
+            const item = document.createElement('div');
+            item.classList.add('item');
+            
+            const rand = Math.random();
+            if (rand < 0.4) {
+                item.textContent = '🧁';
+                item.dataset.type = 'good';
+            } else if (rand < 0.7) {
+                item.textContent = '🍩';
+                item.dataset.type = 'good';
+            } else {
+                item.textContent = '🌶️';
+                item.dataset.type = 'bad';
+            }
+
+            item.style.left = Math.random() * 340 + 'px';
+            gameContainer.appendChild(item);
+
+            item.addEventListener('animationend', () => {
+                if(gameContainer.contains(item)) gameContainer.removeChild(item);
+            });
+
+            const collisionCheck = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(collisionCheck);
+                    return;
+                }
+                const himuRect = himu.getBoundingClientRect();
+                const itemRect = item.getBoundingClientRect();
+
+                if (
+                    himuRect.left < itemRect.right &&
+                    himuRect.right > itemRect.left &&
+                    himuRect.top < itemRect.bottom &&
+                    himuRect.bottom > itemRect.top
+                ) {
+                    if (item.dataset.type === 'good') {
+                        score += 10;
+                        scoreDisplay.textContent = 'পয়েন্ট: ' + score;
+                        eatSound.currentTime = 0;
+                        eatSound.play().catch(e => {});
+                        showPopup();
+                    } else {
+                        bgMusic.pause();
+                        crySound.play().catch(e => {});
+                        endGame();
+                    }
+                    clearInterval(collisionCheck);
+                    if(gameContainer.contains(item)) gameContainer.removeChild(item);
+                }
+            }, 50);
+        }
+
+        function startGame() {
+            score = 0;
+            scoreDisplay.textContent = 'পয়েন্ট: 0';
+            gameActive = true;
+            gameOverScreen.style.display = 'none';
+            
+            try {
+                bgMusic.currentTime = 0;
+                bgMusic.play().catch(e => {});
+            } catch(e) {}
+
+            const items = document.querySelectorAll('.item');
+            items.forEach(item => gameContainer.removeChild(item));
+
+            itemsInterval = setInterval(createItem, 850);
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(itemsInterval);
+            finalScoreDisplay.textContent = 'ফাইনাল পয়েন্ট: ' + score;
+            gameOverScreen.style.display = 'flex';
+        }
+
+        startGame();
+    </script>
+
+</body>
+</html>
